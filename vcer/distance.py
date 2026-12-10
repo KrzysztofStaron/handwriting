@@ -19,49 +19,7 @@ def edit_distance(ref, hyp, table, k=2, backtrace=False, fast=False):
     """
     if k < 1:
         raise ValueError("k must be >= 1")
-    if fast:
-        return _edit_distance_fast(ref, hyp, table, k, backtrace)
-    return _edit_distance_ref(ref, hyp, table, k, backtrace)
-
-
-def _edit_distance_ref(ref, hyp, table, k, backtrace):
-    n, m = len(ref), len(hyp)
-    dp = [[INF] * (m + 1) for _ in range(n + 1)]
-    dp[0][0] = 0.0
-    prev = [[None] * (m + 1) for _ in range(n + 1)] if backtrace else None
-
-    for i in range(n + 1):
-        for j in range(m + 1):
-            if i == 0 and j == 0:
-                continue
-            best = INF
-            choice = None
-            if i:
-                cand = dp[i - 1][j] + table.del_cost(ref[i - 1])
-                if cand < best:
-                    best = cand
-                    choice = (i - 1, j, "del", ref[i - 1], "")
-            if j:
-                cand = dp[i][j - 1] + table.ins_cost(hyp[j - 1])
-                if cand < best:
-                    best = cand
-                    choice = (i, j - 1, "ins", "", hyp[j - 1])
-            for a in range(1, k + 1):
-                if a > i:
-                    break
-                src = ref[i - a:i]
-                for b in range(1, k + 1):
-                    if b > j:
-                        break
-                    dst = hyp[j - b:j]
-                    cand = dp[i - a][j - b] + table.sub_cost(src, dst)
-                    if cand < best:
-                        best = cand
-                        choice = (i - a, j - b, "eq" if src == dst else "sub", src, dst)
-            dp[i][j] = best
-            if prev is not None:
-                prev[i][j] = choice
-    return _finish(dp, prev, n, m, backtrace)
+    return _edit_distance_fast(ref, hyp, table, k, backtrace)
 
 
 def _edit_distance_fast(ref, hyp, table, k, backtrace):

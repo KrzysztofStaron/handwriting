@@ -7,9 +7,19 @@ deletion is at least `min_indel_cost`.
 
 import hashlib
 import json
+import urllib.request
 from pathlib import Path
 
 INF = float("inf")
+UPSTREAM_TABLE_URL = "https://raw.githubusercontent.com/KrzysztofStaron/vCER/master/table.json"
+
+
+def fetch_table(dest=None, url=UPSTREAM_TABLE_URL):
+    """Download the latest table.json from https://github.com/KrzysztofStaron/vCER."""
+    dest = Path(dest) if dest else Path(__file__).resolve().parent / "table.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    urllib.request.urlretrieve(url, dest)
+    return dest
 
 
 def _canon(payload):
@@ -84,7 +94,10 @@ class CostTable:
 
     @classmethod
     def load(cls, path):
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        path = Path(path)
+        if not path.exists() and path.resolve() == (Path(__file__).resolve().parent / "table.json"):
+            fetch_table(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != 1:
             raise ValueError(f"unsupported cost table version {payload.get('version')}")
         digest = payload.get("hash")

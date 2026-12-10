@@ -33,22 +33,11 @@ from glob import glob
 
 import numpy as np
 
-from training.data import build_vocab, load_data
+from training.data import build_vocab, load_data, load_rejected
 from import_collected import file_to_array
 
 OUT = Path("data/dataset.npz")
-REJECTED_FILE = Path("data/rejected_review.json")
 COLLECTED_DIRS = ["collected", "collected2"]
-
-
-def load_rejected() -> set[str]:
-    if not REJECTED_FILE.exists():
-        return set()
-    raw = REJECTED_FILE.read_text().strip()
-    if not raw:
-        return set()
-    parsed = json.loads(raw)
-    return set(parsed) if isinstance(parsed, list) else set()
 
 
 def main():

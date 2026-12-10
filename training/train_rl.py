@@ -361,25 +361,6 @@ def save_sample_images(images, directory, update_no, max_h=160, stage=None):
     return names
 
 
-def save_training_sheet(images, refs, hyps, cers, rewards, path, update_no):
-    """One contact sheet of the prompts this update actually trained on."""
-    order = label_reward_order(refs, rewards)
-    images = [images[i] for i in order]
-    refs = [refs[i] for i in order]
-    hyps = [hyps[i] for i in order]
-    cers = [cers[i] for i in order]
-    rewards = [rewards[i] for i in order]
-    captions = [
-        f"{short(ref, 40)}   reward {reward:.3f}   cer {cer:.2f}   {short(hyp, 32)}"
-        for ref, hyp, cer, reward in zip(refs, hyps, cers, rewards)
-    ]
-    sheet = consistency_sheet(images, f"update {update_no}   training samples", captions)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(path)
-    return path.name
-
-
 def summarize_line(word_stats):
     """One update from the words of a line.
 
@@ -500,7 +481,12 @@ def beam_stages(model, ref, scorer, optimizer, prompts, stoi, std, device, args,
 
     def draw(count, parents, pen_states, max_steps):
         if parents is None:
-            temperatures = draw_temperatures(count, args.temp_min, args.temp_max, args.temp_center)
+            center = getattr(args, "temp_center", None)
+            temperatures = (
+                draw_temperatures(count, args.temp_min, args.temp_max, center)
+                if center is not None
+                else draw_temperatures(count, args.temp_min, args.temp_max)
+            )
         else:
             # One temperature per root. A hotter sibling would score worse
             # with TrOCR, and the chunk advantage would credit that gap.

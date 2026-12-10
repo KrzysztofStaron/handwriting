@@ -29,7 +29,7 @@ stoi.pth
 collected_strokes.npz
 alignment.png
 samples_grid.png
-drawing.mp4
+*.mp4
 *.mp3
 vocab.txt
 

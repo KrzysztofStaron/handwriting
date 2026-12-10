@@ -1104,10 +1104,6 @@ def tree_plan(n_words, width, branches=None):
     return [{"end": end, "copies": copies} for end, copies in zip(ends, branches)]
 
 
-def tree_label(plan):
-    return "x".join(str(stage["copies"]) for stage in plan)
-
-
 def _leaves_under(node):
     children = node.get("children") or []
     if not children:

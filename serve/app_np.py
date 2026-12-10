@@ -141,7 +141,7 @@ def health():
     return jsonify({
         "status": "ok",
         "backend": "numpy",
-        "model": "extended-hf",
+        "model": "extended-hf-zx-r2",
         "vocab_size": len(stoi),
     })
 
