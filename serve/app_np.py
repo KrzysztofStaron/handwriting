@@ -58,7 +58,7 @@ def prepare(text):
 def parse_params():
     data = request.get_json(silent=True) or {}
     text = data.get("text", request.args.get("text", ""))
-    temp_raw = data.get("temperature", request.args.get("temperature", 0.4))
+    temp_raw = data.get("temperature", request.args.get("temperature", 0.5))
     try:
         temperature = float(temp_raw)
     except (TypeError, ValueError):
